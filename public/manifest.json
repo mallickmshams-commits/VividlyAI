@@ -1,0 +1,16 @@
+{
+  "name": "Vividly AI",
+  "short_name": "Vividly",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0A0B",
+  "theme_color": "#6366F1",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/7130/7130960.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

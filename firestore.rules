@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Project Rules
+    match /projects/{projectId} {
+      function isValidProject(data) {
+        return data.keys().hasAll(['name', 'ownerId', 'status']) &&
+               data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+               data.ownerId == request.auth.uid &&
+               data.status in ['draft', 'rendering', 'completed'];
+      }
+
+      allow get: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      
+      allow create: if isSignedIn() && isValidId(projectId) && isValidProject(incoming());
+      
+      allow update: if isSignedIn() && 
+                    existing().ownerId == request.auth.uid && 
+                    isValidProject(incoming()) &&
+                    incoming().ownerId == existing().ownerId;
+                    
+      allow delete: if isSignedIn() && existing().ownerId == request.auth.uid;
+    }
+
+    // User Assets Rules
+    match /users/{userId}/assets/{assetId} {
+      function isValidAsset(data) {
+        return data.keys().hasAll(['name', 'url', 'type', 'ownerId']) &&
+               data.name is string && data.name.size() > 0 &&
+               data.url is string &&
+               data.type in ['video', 'image', 'audio'] &&
+               data.ownerId == request.auth.uid;
+      }
+
+      allow read, write: if isOwner(userId) && isValidId(assetId);
+      
+      allow create: if isOwner(userId) && isValidAsset(incoming());
+      allow update: if isOwner(userId) && isValidAsset(incoming()) && incoming().ownerId == existing().ownerId;
+    }
+  }
+}

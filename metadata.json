@@ -1,0 +1,6 @@
+{
+  "name": "Vividly AI",
+  "description": "A high-end AI video generation platform. Create hyper-realistic videos up to 5 minutes with custom transitions, effects, and AI-powered editing. Features include batch rendering, cloud storage, and premium templates.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["AI Video Generation", "Cloud Storage", "Advanced Editing"]
+}

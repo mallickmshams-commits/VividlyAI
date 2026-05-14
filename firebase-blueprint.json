@@ -1,0 +1,41 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Video Project",
+      "description": "A video editing project owned by a user.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "rendering", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "thumbnail": { "type": "string" }
+      },
+      "required": ["name", "ownerId", "status"]
+    },
+    "Asset": {
+      "title": "Media Asset",
+      "description": "An uploaded or AI-generated media file stored in cloud storage.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "url": { "type": "string" },
+        "type": { "type": "string", "enum": ["video", "image", "audio"] },
+        "ownerId": { "type": "string" },
+        "size": { "type": "integer" }
+      },
+      "required": ["name", "url", "type", "ownerId"]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Root collection for user video projects."
+    },
+    "/users/{userId}/assets/{assetId}": {
+      "schema": "Asset",
+      "description": "Private media assets owned by a specific user."
+    }
+  }
+}
